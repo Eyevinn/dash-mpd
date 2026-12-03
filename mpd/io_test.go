@@ -3,6 +3,7 @@ package mpd_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Eyevinn/dash-mpd/mpd"
 	"github.com/stretchr/testify/require"
@@ -152,5 +153,30 @@ func TestConvertToSeconds(t *testing.T) {
 				require.Equal(t, tc.err, err.Error())
 			}
 		})
+	}
+}
+
+func TestMPDFromBytesGreaterThanInCharData(t *testing.T) {
+	// A '>' needs no escaping in character data. Decode in a goroutine, so that
+	// a decoder that loops forever fails the test instead of hanging it.
+	data := []byte(`<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static">` +
+		`<ProgramInformation><Title>News > Sport</Title></ProgramInformation>` +
+		`<BaseURL>a>b</BaseURL></MPD>`)
+	type result struct {
+		m   *mpd.MPD
+		err error
+	}
+	done := make(chan result, 1)
+	go func() {
+		m, err := mpd.MPDFromBytes(data)
+		done <- result{m, err}
+	}()
+	select {
+	case r := <-done:
+		require.NoError(t, r.err)
+		require.Equal(t, "News > Sport", r.m.ProgramInformation[0].Title)
+		require.Equal(t, mpd.AnyURI("a>b"), r.m.BaseURL[0].Value)
+	case <-time.After(5 * time.Second):
+		t.Fatal("MPDFromBytes did not return")
 	}
 }

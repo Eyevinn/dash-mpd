@@ -22,3 +22,7 @@ DASHSchema test content, so this is disabled: `EscapeText` passes
 `escapeNewline=false`, and the `'\t'` case is removed from `escapeText`. Tab and
 newline are still escaped in `(*printer).EscapeString`, which is used for
 attribute values.
+
+`Decoder.text` no longer stops at a `>`. That check, commented as handling unquoted
+attribute names, only ever ran on character data (`attrval` reads unquoted values
+itself), and it left the `>` unread, so the decoder returned empty `CharData` forever.

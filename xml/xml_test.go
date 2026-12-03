@@ -797,6 +797,41 @@ func TestEntityInsideCDATA(t *testing.T) {
 	}
 }
 
+func TestGreaterThanInCharData(t *testing.T) {
+	// A '>' needs no escaping in character data. Read a bounded number of
+	// tokens, so that a decoder that stops consuming input fails the test
+	// instead of looping forever.
+	tests := []struct {
+		input string
+		want  []Token
+	}{
+		{`>`, []Token{CharData(">")}},
+		{`<a>b>c</a>`, []Token{
+			StartElement{Name{"", "a"}, []Attr{}}, CharData("b>c"), EndElement{Name{"", "a"}},
+		}},
+		{`<a>&gt;></a>`, []Token{
+			StartElement{Name{"", "a"}, []Attr{}}, CharData(">>"), EndElement{Name{"", "a"}},
+		}},
+	}
+	for _, tt := range tests {
+		d := NewDecoder(strings.NewReader(tt.input))
+		var got []Token
+		for range 10 {
+			tok, err := d.RawToken()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				t.Fatalf("%q: d.RawToken() = _, %v", tt.input, err)
+			}
+			got = append(got, CopyToken(tok))
+		}
+		if !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("%q: tokens = %#v, want %#v", tt.input, got, tt.want)
+		}
+	}
+}
+
 var characterTests = []struct {
 	in  string
 	err string

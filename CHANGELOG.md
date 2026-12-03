@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `MPDFromBytes`, `ReadFromString` and `ReadFromFile` no longer loop forever on a `>` in character data,
+  such as `<BaseURL>a>b</BaseURL>`. The `xml` package now reads it as text, as `encoding/xml` does.
+
 ## [0.19.0] - 2026-10-21
 
 ### Added
