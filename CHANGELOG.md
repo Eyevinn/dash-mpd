@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `MPDFromBytes`, `ReadFromString` and `ReadFromFile` no longer loop forever on a `>` in character data,
   such as `<BaseURL>a>b</BaseURL>`. The `xml` package now reads it as text, as `encoding/xml` does.
+- `xml`: the nesting depth limit now also holds when an `UnmarshalXML` method calls `Decoder.DecodeElement` (CVE-2026-56859, ported from Go).
+- `xml`: `Encoder.EncodeToken` rejects a `Comment` containing `--` and no longer writes `--->` (ported from Go).
 
 ## [0.19.0] - 2026-10-21
 

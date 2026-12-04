@@ -26,3 +26,11 @@ attribute values.
 `Decoder.text` no longer stops at a `>`. That check, commented as handling unquoted
 attribute names, only ever ran on character data (`attrval` reads unquoted values
 itself), and it left the `>` unread, so the decoder returned empty `CharData` forever.
+
+Two fixes made in Go master after 2024-10-28 are ported by hand:
+
+- CVE-2026-56859 (Go commit `ccb0514cb`): the unmarshal depth limit follows the
+  decoder's element stack, so `DecodeElement` called from an `UnmarshalXML` method
+  no longer restarts the count.
+- Go commit `a6351c94f`: `EncodeToken` rejects a `Comment` containing `--`, and writes
+  a space before `-->` when the comment ends in `-`.
