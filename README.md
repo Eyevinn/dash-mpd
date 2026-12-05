@@ -180,17 +180,13 @@ Including all elements, including rarely used ones, has some performance penalty
 One such contribution comes from matching attributes which is done in a linear fashion.
 Some benchmark tests are included in the `mpd/mpd_test.go` file.
 
-## Commits, ChangeLog
+## Contributing
 
-This project aims to follow Semantic Versioning and
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
-There is a manual [ChangeLog](CHANGELOG.md) that should be updated with
-each commit.
-
-With making a local git commit, this project uses [pre-commit hooks][precmt].
-You therefore need Python3 installed and run `make prepare` to create a Python
-virtual envinvorment at `.venv` and then run `source .venv/bin/activate` in your
-shell in order to activate that virtual environment to get the [pre-commit`][precmt] mechanism to work.
+This project follows Semantic Versioning and
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md), and pull requests add their entries to [changelog.d](changelog.d/).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up the [pre-commit hooks][precmt], the code
+conventions and how releases are made.
 
 ## License
 
