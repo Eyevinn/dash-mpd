@@ -1,9 +1,9 @@
+<img src="images/dash-mpd-logo.svg" alt="dash-mpd – a complete MPEG-DASH MPD parser and writer in Go" width="480">
+
 ![Test](https://github.com/Eyevinn/dash-mpd/workflows/Go/badge.svg)
 [![golangci-lint](https://github.com/Eyevinn/dash-mpd/actions/workflows/golangci-lint.yml/badge.svg)](https://github.com/Eyevinn/dash-mpd/actions/workflows/golangci-lint.yml)
 [![GoDoc](https://godoc.org/github.com/Eyevinn/dash-mpd?status.svg)](http://godoc.org/github.com/Eyevinn/dash-mpd)
 [![license](https://img.shields.io/github/license/Eyevinn/dash-mpd.svg)](https://github.com/Eyevinn/dash-mpd/blob/master/LICENSE)
-
-# DASH-MPD - A complete MPEG-DASH MPD parser/writer
 
 This MPEG-DASH MPD implementation is meant to include all elements from
 the MPEG DASH specification (ISO/IEC 23009-1 6'th edition) by starting from the
@@ -191,6 +191,10 @@ conventions and how releases are made.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+The gopher in the logo is adapted from the Go gopher, created by
+[Renée French](https://reneefrench.blogspot.com/) and licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Support
 
