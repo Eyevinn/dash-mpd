@@ -10,15 +10,16 @@ The module needs Go 1.25 or later. Test and lint with
     make test
     make check
 
-`make check` runs the pre-commit hooks on all files and `codespell`. Run a single test with
-`go test -run TestName ./mpd`.
+`make check` runs the pre-commit hooks on all files and `codespell` on the tracked files. Run a
+single test with `go test -run TestName ./mpd`.
 
-Pre-commit hooks run `go fmt`, `golangci-lint`, the unit tests and the changelog check. Install them
-once per clone with
+Pre-commit hooks run `go fmt`, `golangci-lint`, the unit tests and the changelog check, and check
+the commit message. Install them once per clone with
 
     make pre-commit-install
 
-which creates a Python virtual environment in `venv` with `pre-commit` and installs the hook.
+which creates a Python virtual environment in `venv` with `pre-commit` and `codespell`, and installs
+both the pre-commit and the commit-msg hook.
 
 ## Contributing code
 
@@ -43,8 +44,11 @@ its author, reviews what the agent wrote and answers questions about it.
 ## Commit messages
 
 Commit messages follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
-specification, with the package as scope where it helps. A `!` after the type or scope marks a
-breaking change. Examples:
+specification, which the commit-msg hook checks with [commitlint](https://commitlint.js.org) as
+configured in [.commitlintrc.yaml](.commitlintrc.yaml). The type is one of `feat`, `fix`, `perf`,
+`refactor`, `test`, `docs`, `ci`, `build`, `chore`, `style` and `revert`, in lower case, and the
+subject does not end with a period. Use the package as scope where it helps. A `!` after the type or
+scope marks a breaking change. Examples:
 
 - `feat(mpd): add CICP and Dolby 2015 AudioChannelConfiguration schemes`
 - `fix(mpd): parse and write GroupLabel elements as GroupLabel`
