@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+  <!-- The gopher is adapted from the Go gopher by Renée French (https://reneefrench.blogspot.com/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). -->
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="gopherBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7fd5ea" />
+      <stop offset="100%" stop-color="#5dc9e2" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Rounded Background Card -->
+  <rect x="8" y="8" width="784" height="304" rx="24" fill="url(#bgGrad)" stroke="#334155" stroke-width="2" />
+
+  <!-- Subtle background lines -->
+  <g stroke="#334155" stroke-width="1" opacity="0.35">
+    <line x1="290" y1="8" x2="290" y2="312" stroke-dasharray="6 6" />
+    <line x1="8" y1="245" x2="792" y2="245" />
+  </g>
+
+  <!-- ==================== GOPHER MASCOT ==================== -->
+  <g transform="translate(36, 38)" filter="url(#shadow)">
+    <!-- Ears -->
+    <circle cx="38" cy="42" r="18" fill="#5dc9e2" stroke="#0f172a" stroke-width="4.5" />
+    <circle cx="38" cy="42" r="8" fill="#4ab0c9" />
+    <circle cx="152" cy="42" r="18" fill="#5dc9e2" stroke="#0f172a" stroke-width="4.5" />
+    <circle cx="152" cy="42" r="8" fill="#4ab0c9" />
+
+    <!-- Body -->
+    <path d="M 28 110 C 28 32, 162 32, 162 110 L 168 215 C 168 235, 148 242, 95 242 C 42 242, 22 235, 22 215 Z"
+          fill="url(#gopherBlue)" stroke="#0f172a" stroke-width="5" />
+    <ellipse cx="95" cy="175" rx="46" ry="52" fill="#a5e6f5" opacity="0.65" />
+
+    <!-- Feet -->
+    <ellipse cx="52" cy="238" rx="18" ry="10" fill="#e2d1b5" stroke="#0f172a" stroke-width="4" />
+    <ellipse cx="138" cy="238" rx="18" ry="10" fill="#e2d1b5" stroke="#0f172a" stroke-width="4" />
+
+    <!-- Eyes, looking down at the MPD -->
+    <circle cx="67" cy="88" r="26" fill="#ffffff" stroke="#0f172a" stroke-width="4.5" />
+    <circle cx="123" cy="88" r="26" fill="#ffffff" stroke="#0f172a" stroke-width="4.5" />
+    <circle cx="76" cy="94" r="10" fill="#0f172a" />
+    <circle cx="79" cy="90" r="3.5" fill="#ffffff" />
+    <circle cx="132" cy="94" r="10" fill="#0f172a" />
+    <circle cx="135" cy="90" r="3.5" fill="#ffffff" />
+
+    <!-- Snout, teeth and nose -->
+    <rect x="83" y="118" width="11" height="16" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />
+    <rect x="95" y="118" width="11" height="16" rx="2.5" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />
+    <ellipse cx="95" cy="114" rx="22" ry="12" fill="#e2d1b5" stroke="#0f172a" stroke-width="4" />
+    <ellipse cx="95" cy="108" rx="10" ry="6" fill="#0f172a" />
+
+    <!-- An MPD on a sheet with a folded corner, its elements indented by level -->
+    <g transform="translate(116, 120)">
+      <path d="M 10 0 L 104 0 L 124 20 L 124 92 Q 124 102 114 102 L 10 102 Q 0 102 0 92 L 0 10 Q 0 0 10 0 Z"
+            fill="#f1f5f9" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+      <path d="M 104 0 L 104 14 Q 104 20 110 20 L 124 20" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" />
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="800">
+        <text x="9" y="17" fill="#6d28d9">&lt;MPD&gt;</text>
+        <text x="15" y="31" fill="#0e7490">&lt;Period&gt;</text>
+        <text x="21" y="45" fill="#0e7490">&lt;AdaptationSet&gt;</text>
+        <text x="27" y="59" fill="#0e7490">&lt;Representation&gt;</text>
+        <text x="33" y="73" fill="#475569">&lt;BaseURL&gt;</text>
+        <text x="33" y="87" fill="#475569">&lt;SegmentBase&gt;</text>
+      </g>
+    </g>
+    <!-- Hands holding the MPD at its bottom corners -->
+    <ellipse cx="122" cy="214" rx="11" ry="9" fill="#5dc9e2" stroke="#0f172a" stroke-width="4" transform="rotate(-20 122 214)" />
+    <ellipse cx="236" cy="214" rx="11" ry="9" fill="#5dc9e2" stroke="#0f172a" stroke-width="4" transform="rotate(20 236 214)" />
+  </g>
+
+  <!-- ==================== TEXT & MPD GRAPHICS ==================== -->
+  <!-- The element hierarchy of an MPD, from the root to the Representation -->
+  <g transform="translate(300, 48)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="0" y="0" width="46" height="32" rx="8" fill="#000000" stroke="#a78bfa" stroke-width="2" />
+    <text x="23" y="20.5" fill="#a78bfa">MPD</text>
+
+    <rect x="64" y="0" width="70" height="32" rx="8" fill="#1e293b" stroke="#0284c7" stroke-width="2" />
+    <text x="99" y="20.5" fill="#38bdf8">Period</text>
+
+    <rect x="152" y="0" width="130" height="32" rx="8" fill="#1e293b" stroke="#0ea5e9" stroke-width="2" />
+    <text x="217" y="20.5" fill="#7dd3fc">AdaptationSet</text>
+
+    <rect x="300" y="0" width="138" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+    <text x="369" y="20.5" fill="#bae6fd">Representation</text>
+
+    <g fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 52.5 11 L 57.5 16 L 52.5 21" />
+      <path d="M 140.5 11 L 145.5 16 L 140.5 21" />
+      <path d="M 288.5 11 L 293.5 16 L 288.5 21" />
+    </g>
+  </g>
+
+  <!-- Title -->
+  <text x="298" y="152" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">
+    <tspan fill="#f8fafc">dash-</tspan><tspan fill="#a78bfa">mpd</tspan>
+  </text>
+
+  <!-- Two-line subtitle -->
+  <text x="302" y="200" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#7fd5ea" letter-spacing="2.5">
+    MPEG-DASH MANIFESTS
+  </text>
+  <text x="302" y="232" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#94a3b8" letter-spacing="3">
+    PARSING &amp; GENERATION IN GO
+  </text>
+
+  <!-- A live presentation in three Periods: content, an inserted ad and
+       content again, whose last segment is not yet available -->
+  <g transform="translate(302, 258)">
+    <rect x="0" y="0" width="47" height="16" rx="4" fill="#0284c7" />
+    <rect x="53" y="0" width="47" height="16" rx="4" fill="#0284c7" />
+    <rect x="106" y="0" width="47" height="16" rx="4" fill="#0284c7" />
+    <line x1="160" y1="-3" x2="160" y2="19" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+    <rect x="167" y="0" width="47" height="16" rx="4" fill="#a78bfa" />
+    <rect x="220" y="0" width="47" height="16" rx="4" fill="#a78bfa" />
+    <line x1="274" y1="-3" x2="274" y2="19" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+    <rect x="281" y="0" width="47" height="16" rx="4" fill="#38bdf8" />
+    <rect x="334" y="0" width="47" height="16" rx="4" fill="#38bdf8" />
+    <rect x="388" y="1" width="45" height="14" rx="3.5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" />
+  </g>
+</svg>
