@@ -1,3 +1,4 @@
+default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
@@ -20,8 +21,10 @@ repos:
         pass_filenames: false
         files: ^(CHANGELOG\.md|changelog\.d/)
   - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
-    rev: v9.18.0
+    rev: v9.27.0
     hooks:
       - id: commitlint
         stages: [commit-msg]
-        additional_dependencies: ['@commitlint/config-conventional']
+        # Keep the major version equal to the commitlint CLI that the hook rev
+        # ships (21 for v9.27.0), or headers like feat!: no longer parse.
+        additional_dependencies: ['@commitlint/config-conventional@21']

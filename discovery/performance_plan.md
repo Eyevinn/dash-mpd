@@ -688,7 +688,7 @@ base.
 4. **XML escaping for attribute values:** the current code runs string
    attribute values through `EscapeText` or its equivalent before
    writing. Do **not** skip this — an attribute containing `<`, `&`,
-   `"` etc. must be escaped. Re-use the existing escape routine.
+   `"` etc. must be escaped. Reuse the existing escape routine.
 
 5. Keep the old `start.Attr`-based path alive for:
    - Any type implementing `MarshalerAttr` (e.g. `mpd.Duration`).
