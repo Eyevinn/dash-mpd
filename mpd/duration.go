@@ -38,8 +38,9 @@ func (d *Duration) MarshalXMLAttr(name xml.Name) (xml.Attr, error) {
 	return xml.Attr{Name: name, Value: d.String()}, nil
 }
 
+// UnmarshalXMLAttr parses an xs:duration, which may have whitespace around it.
 func (d *Duration) UnmarshalXMLAttr(attr xml.Attr) error {
-	dur, err := ParseDuration(attr.Value)
+	dur, err := ParseDuration(trimXMLSpace(attr.Value))
 	if err != nil {
 		return err
 	}

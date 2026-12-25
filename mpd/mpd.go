@@ -1241,6 +1241,12 @@ func NewUIntVWithID() *UIntVWithIDType {
 	return &UIntVWithIDType{}
 }
 
+// trimXMLSpace removes the XML whitespace around an attribute value. XML schema types other
+// than strings are parsed without it (the whiteSpace facet, XSD 1.1 Part 2, clause 4.3.6).
+func trimXMLSpace(s string) string {
+	return strings.Trim(s, " \t\r\n")
+}
+
 // FloatInf64 is a float64 which renders as "INF" for +Inf
 type FloatInf64 float64
 
@@ -1256,12 +1262,14 @@ func (f *FloatInf64) MarshalXMLAttr(name xml.Name) (xml.Attr, error) {
 	return xml.Attr{Name: name, Value: val}, nil
 }
 
+// UnmarshalXMLAttr parses an xs:double, which may have whitespace around it.
 func (f *FloatInf64) UnmarshalXMLAttr(attr xml.Attr) error {
-	if attr.Value == "INF" {
+	value := trimXMLSpace(attr.Value)
+	if value == "INF" {
 		*f = FloatInf64(math.Inf(+1))
 		return nil
 	}
-	fl, err := strconv.ParseFloat(attr.Value, 64)
+	fl, err := strconv.ParseFloat(value, 64)
 	if err != nil {
 		return err
 	}
