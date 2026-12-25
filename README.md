@@ -165,6 +165,7 @@ and how the output looks:
    The output names are also fixed, and may differ from the input names.
 7. Durations are mapped to nanoseconds and back. This may change the duration slightly. All trailing zeros
    are also removed, as are the minutes and seconds counts if they are zero and a bigger unit is present.
+   Days, months (30 days) and years (12 months) are written as hours.
 
 ## Tests
 
