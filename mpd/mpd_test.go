@@ -73,6 +73,20 @@ func TestDecodeEncodeMPDs(t *testing.T) {
 	}
 }
 
+// TestReadDurationWithYearsAndMonths is not a round-trip test, since durations are written without
+// units larger than hours.
+func TestReadDurationWithYearsAndMonths(t *testing.T) {
+	mpd, err := m.ReadFromString(`<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static"
+	profiles="urn:mpeg:dash:profile:isoff-on-demand:2011" minBufferTime="P0Y0M0DT0H0M4S"
+	mediaPresentationDuration="P1M"><Period/></MPD>`)
+	require.NoError(t, err)
+	require.Equal(t, 4.0, mpd.MinBufferTime.Seconds())
+	out, err := mpd.WriteToString("", false)
+	require.NoError(t, err)
+	require.Contains(t, out, `mediaPresentationDuration="PT720H"`)
+	require.Contains(t, out, `minBufferTime="PT4S"`)
+}
+
 func TestExtUrlQueryInfo(t *testing.T) {
 
 	cases := []struct {

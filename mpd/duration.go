@@ -167,7 +167,48 @@ func fmtInt(buf []byte, v uint64) int {
 	return w
 }
 
+// Lengths of the xs:duration units that time has no constants for. The lengths of months and years
+// are the ones in DASH-IF IOP v4.3, clause 3.2.7.4.
+const (
+	day   = 24 * time.Hour
+	month = 30 * day
+	year  = 12 * month
+)
+
+const (
+	durationFormatMsg   = "duration must be in the format: P[nY][nM][nD][T[nH][nM][nS]]"
+	durationTooLargeMsg = "duration is too large"
+)
+
+// durationUnit returns the position of a unit in an xs:duration, counted from 1, and its length.
+// M is months before the T and minutes after it, and D is accepted on both sides of it.
+// The position is 0 if the unit is not allowed.
+func durationUnit(unit byte, afterT bool) (pos int, length time.Duration) {
+	switch {
+	case unit == 'Y' && !afterT:
+		return 1, year
+	case unit == 'M' && !afterT:
+		return 2, month
+	case unit == 'D':
+		return 3, day
+	case unit == 'H' && afterT:
+		return 4, time.Hour
+	case unit == 'M' && afterT:
+		return 5, time.Minute
+	case unit == 'S' && afterT:
+		return 6, time.Second
+	}
+	return 0, 0
+}
+
 // ParseDuration parses an xsd Duration string and returns corresponding time.Duration.
+//
+// Years and months have no exact length, so they are converted as in DASH-IF IOP v4.3,
+// clause 3.2.7.4: a month is 30 days and a year is 12 months, which is 360 days.
+// That clause also says that MPDs shall not use these units.
+//
+// Negative durations, and durations that do not fit in a time.Duration (about 292 years),
+// give an error.
 func ParseDuration(str string) (time.Duration, error) {
 	if len(str) < 3 {
 		return 0, newParseDurationError("at least one number and designator are required")
@@ -176,37 +217,30 @@ func ParseDuration(str string) (time.Duration, error) {
 		return 0, newParseDurationError("duration cannot be negative")
 	}
 	if str[0] != 'P' {
-		return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
+		return 0, newParseDurationError(durationFormatMsg)
 	}
 
 	var (
-		total    time.Duration
-		i        = 1 // cursor, positioned just after 'P'
-		afterT   = false
-		seenAny  = false
-		lastUnit byte
+		total   time.Duration
+		i       = 1 // cursor, positioned just after 'P'
+		afterT  = false
+		lastPos = 0 // position of the last unit read, 0 if none
 	)
 
-	// rank enforces D < H < M < S ordering.
-	rank := func(c byte) int {
-		switch c {
-		case 'D':
-			return 1
-		case 'H':
-			return 2
-		case 'M':
-			return 3
-		case 'S':
-			return 4
+	// add adds n units to total and reports whether the result fits in a time.Duration.
+	add := func(n uint64, unit time.Duration) bool {
+		if n > uint64((math.MaxInt64-total)/unit) {
+			return false
 		}
-		return 0
+		total += time.Duration(n) * unit
+		return true
 	}
 
 	for i < len(str) {
 		c := str[i]
 		if c == 'T' {
 			if afterT {
-				return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
+				return 0, newParseDurationError(durationFormatMsg)
 			}
 			afterT = true
 			i++
@@ -232,58 +266,44 @@ func ParseDuration(str string) (time.Duration, error) {
 			break
 		}
 		if i == start {
-			return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
+			return 0, newParseDurationError(durationFormatMsg)
 		}
 		if i == len(str) {
-			return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
+			return 0, newParseDurationError(durationFormatMsg)
 		}
 		unit := str[i]
 		i++
-		if rank(unit) == 0 {
-			return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
-		}
-		if rank(unit) <= rank(lastUnit) {
-			return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
-		}
-		if unit != 'D' && !afterT {
-			return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
+		pos, length := durationUnit(unit, afterT)
+		if pos <= lastPos { // Not allowed here, repeated or in the wrong order
+			return 0, newParseDurationError(durationFormatMsg)
 		}
 		if sawDot && unit != 'S' {
-			return 0, newParseDurationError("duration must be in the format: P[nD][T[nH][nM][nS]]")
+			return 0, newParseDurationError(durationFormatMsg)
 		}
-		lastUnit = unit
-		seenAny = true
+		lastPos = pos
 
 		numStr := str[start : i-1] // digits (and maybe '.') without the unit letter
 
-		switch unit {
-		case 'D':
-			n, err := strconv.ParseUint(numStr, 10, 64)
-			if err != nil {
-				return 0, newParseDurationError("error parsing Days")
-			}
-			total += time.Duration(n) * 24 * time.Hour
-		case 'H':
-			n, err := strconv.ParseUint(numStr, 10, 64)
-			if err != nil {
-				return 0, newParseDurationError("error parsing Hours")
-			}
-			total += time.Duration(n) * time.Hour
-		case 'M':
-			n, err := strconv.ParseUint(numStr, 10, 64)
-			if err != nil {
-				return 0, newParseDurationError("error parsing Minutes")
-			}
-			total += time.Duration(n) * time.Minute
-		case 'S':
+		if unit == 'S' {
 			f, err := strconv.ParseFloat(numStr, 64)
 			if err != nil {
 				return 0, newParseDurationError("error parsing Seconds")
 			}
-			total += time.Duration(f * float64(time.Second))
+			ns := f * float64(time.Second)
+			// float64(math.MaxInt64) is rounded up to 1<<63, which does not fit in an int64.
+			if ns >= math.MaxInt64 || !add(uint64(ns), time.Nanosecond) {
+				return 0, newParseDurationError(durationTooLargeMsg)
+			}
+			continue
+		}
+
+		// numStr has only digits, so the only possible error is that the number is out of range.
+		n, err := strconv.ParseUint(numStr, 10, 64)
+		if err != nil || !add(n, length) {
+			return 0, newParseDurationError(durationTooLargeMsg)
 		}
 	}
-	if !seenAny {
+	if lastPos == 0 {
 		return 0, newParseDurationError("at least one number and designator are required")
 	}
 	return total, nil
