@@ -34,3 +34,6 @@ Two fixes made in Go master after 2024-10-28 are ported by hand:
   no longer restarts the count.
 - Go commit `a6351c94f`: `EncodeToken` rejects a `Comment` containing `--`, and writes
   a space before `-->` when the comment ends in `-`.
+
+An error from unmarshaling an attribute value is wrapped in an `UnmarshalAttrError`, which is
+not in `encoding/xml`. It names the element and attribute, and has the value and line.

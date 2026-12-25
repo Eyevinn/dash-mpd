@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Eyevinn/dash-mpd/mpd"
+	"github.com/Eyevinn/dash-mpd/xml"
 	"github.com/stretchr/testify/require"
 )
 
@@ -179,4 +180,35 @@ func TestMPDFromBytesGreaterThanInCharData(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("MPDFromBytes did not return")
 	}
+}
+
+func TestReadBadAttributeValue(t *testing.T) {
+	cases := []struct {
+		input, element, attr string
+		line                 int
+		msg                  string
+	}{
+		{
+			"<MPD>\n<Period start=\"-PT4S\"/></MPD>", "Period", "start", 2,
+			`Period@start="-PT4S": duration cannot be negative`,
+		},
+		{
+			`<MPD><Period><AdaptationSet maxWidth="abc"/></Period></MPD>`, "AdaptationSet", "maxWidth", 1,
+			`AdaptationSet@maxWidth="abc": strconv.ParseUint: parsing "abc": invalid syntax`,
+		},
+	}
+	for _, tc := range cases {
+		got, err := mpd.ReadFromString(tc.input)
+		require.Nil(t, got)
+		require.EqualError(t, err, tc.msg)
+		var attrErr *xml.UnmarshalAttrError
+		require.ErrorAs(t, err, &attrErr)
+		require.Equal(t, tc.element, attrErr.Element.Local)
+		require.Equal(t, tc.attr, attrErr.Attr.Name.Local)
+		require.Equal(t, tc.line, attrErr.Line)
+	}
+
+	_, err := mpd.ReadFromString(cases[0].input)
+	var durErr mpd.ParseDurationError
+	require.ErrorAs(t, err, &durErr)
 }

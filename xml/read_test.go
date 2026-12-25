@@ -1280,3 +1280,73 @@ func TestUnmarshalXMLRawToken(t *testing.T) {
 		t.Fatalf("UnmarshalXML calling RawToken: got error %v, want %v", err, errRawToken)
 	}
 }
+
+type failingAttr struct{}
+
+var errFailingAttr = errors.New("failing attribute")
+
+func (*failingAttr) UnmarshalXMLAttr(attr Attr) error { return errFailingAttr }
+
+func TestUnmarshalAttrError(t *testing.T) {
+	type child struct {
+		Num    int          `xml:"num,attr"`
+		Ptr    *bool        `xml:"ptr,attr"`
+		Custom *failingAttr `xml:"custom,attr"`
+	}
+	type root struct {
+		Children []child `xml:"child"`
+	}
+	testCases := []struct {
+		desc, input string
+		attr        Attr
+		line        int
+		msg         string
+	}{
+		{
+			"number", "<root>\n<child num=\"1\"/>\n<child num=\"a&quot;\"/>\n</root>",
+			Attr{Name{"", "num"}, `a"`}, 3,
+			`child@num="a\"": strconv.ParseInt: parsing "a\"": invalid syntax`,
+		},
+		{
+			"pointer to bool in a tag of several lines", "<root><child\n num=\"1\"\n ptr=\"b\"\n></child></root>",
+			Attr{Name{"", "ptr"}, "b"}, 4,
+			`child@ptr="b": strconv.ParseBool: parsing "b": invalid syntax`,
+		},
+		{
+			"UnmarshalerAttr with namespace", `<root xmlns="urn:r" xmlns:p="urn:p"><child p:custom="c"/></root>`,
+			Attr{Name{"urn:p", "custom"}, "c"}, 1,
+			`child@custom="c": failing attribute`,
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.desc, func(t *testing.T) {
+			err := Unmarshal([]byte(tc.input), &root{})
+			var attrErr *UnmarshalAttrError
+			if !errors.As(err, &attrErr) {
+				t.Fatalf("got error %v of type %T, want *UnmarshalAttrError", err, err)
+			}
+			if attrErr.Element.Local != "child" || attrErr.Attr != tc.attr || attrErr.Line != tc.line {
+				t.Errorf("got element %v, attribute %v and line %d, want child, %v and %d",
+					attrErr.Element, attrErr.Attr, attrErr.Line, tc.attr, tc.line)
+			}
+			if err.Error() != tc.msg {
+				t.Errorf("got message %s, want %s", err, tc.msg)
+			}
+		})
+	}
+
+	err := Unmarshal([]byte(`<child custom="c"/>`), &child{})
+	if !errors.Is(err, errFailingAttr) {
+		t.Errorf("got error %v, which does not wrap %v", err, errFailingAttr)
+	}
+}
+
+func TestUnmarshalAnyAttrError(t *testing.T) {
+	var v struct {
+		Any []failingAttr `xml:",any,attr"`
+	}
+	err := Unmarshal([]byte(`<a b="c"/>`), &v)
+	if want := `a@b="c": failing attribute`; err == nil || err.Error() != want {
+		t.Errorf("got error %v, want %s", err, want)
+	}
+}

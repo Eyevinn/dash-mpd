@@ -165,6 +165,21 @@ type UnmarshalError string
 
 func (e UnmarshalError) Error() string { return string(e) }
 
+// An UnmarshalAttrError represents an error in unmarshaling the value of an attribute.
+// It wraps the underlying error, such as the one that UnmarshalXMLAttr returned.
+type UnmarshalAttrError struct {
+	Element Name  // the element with the attribute
+	Attr    Attr  // the attribute and its value
+	Line    int   // the line where the start tag of the element ends
+	Err     error // the underlying error
+}
+
+func (e *UnmarshalAttrError) Error() string {
+	return e.Element.Local + "@" + e.Attr.Name.Local + "=" + strconv.Quote(e.Attr.Value) + ": " + e.Err.Error()
+}
+
+func (e *UnmarshalAttrError) Unwrap() error { return e.Err }
+
 // Unmarshaler is the interface implemented by objects that can unmarshal
 // an XML element description of themselves.
 //
@@ -189,7 +204,7 @@ type Unmarshaler interface {
 //
 // UnmarshalXMLAttr decodes a single XML attribute.
 // If it returns an error, the outer call to [Unmarshal] stops and
-// returns that error.
+// returns that error wrapped in an [UnmarshalAttrError].
 // UnmarshalXMLAttr is used only for struct fields with the
 // "attr" option in the field tag.
 type UnmarshalerAttr interface {
@@ -251,6 +266,12 @@ func (d *Decoder) unmarshalTextInterface(val encoding.TextUnmarshaler) error {
 		}
 	}
 	return val.UnmarshalText(buf)
+}
+
+// unmarshalAttrError wraps an error from unmarshaling attr of the element start.
+func (d *Decoder) unmarshalAttrError(start *StartElement, attr Attr, err error) error {
+	line, _ := d.InputPos()
+	return &UnmarshalAttrError{Element: start.Name, Attr: attr, Line: line, Err: err}
 }
 
 // unmarshalAttr unmarshals a single XML attribute into val.
@@ -489,14 +510,14 @@ func (d *Decoder) unmarshal(val reflect.Value, start *StartElement) error {
 			if ok {
 				strv := fi.value(sv, initNilPointers)
 				if err := d.unmarshalAttr(strv, a); err != nil {
-					return err
+					return d.unmarshalAttrError(start, a, err)
 				}
 				continue
 			}
 			if tinfo.anyAttr != nil {
 				strv := tinfo.anyAttr.value(sv, initNilPointers)
 				if err := d.unmarshalAttr(strv, a); err != nil {
-					return err
+					return d.unmarshalAttrError(start, a, err)
 				}
 			}
 		}

@@ -22,6 +22,9 @@ func (cw *countingWriter) Write(p []byte) (int, error) {
 }
 
 // ReadFromFile reads and unmarshals an MPD from a file.
+//
+// An attribute value that cannot be parsed gives an [xml.UnmarshalAttrError], which names the
+// element and attribute.
 func ReadFromFile(path string) (*MPD, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -37,11 +40,17 @@ func ReadFromFile(path string) (*MPD, error) {
 }
 
 // ReadFromString reads and unmarshals an MPD from a string
+//
+// An attribute value that cannot be parsed gives an [xml.UnmarshalAttrError], which names the
+// element and attribute.
 func ReadFromString(str string) (*MPD, error) {
 	return MPDFromBytes([]byte(str))
 }
 
 // MPDFromBytes reads and unmarshals an MPD from a byte slice
+//
+// An attribute value that cannot be parsed gives an [xml.UnmarshalAttrError], which names the
+// element and attribute.
 func MPDFromBytes(data []byte) (*MPD, error) {
 	mpd := MPD{}
 	err := xml.Unmarshal(data, &mpd)
