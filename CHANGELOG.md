@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Changes since the latest release are listed in [changelog.d](changelog.d/).
 
+## [0.20.0] - 2026-12-25
+
+### Changed
+
+- `ParseDuration`, and thereby reading an MPD, accepts years and months in durations, such as
+  `P0Y0M0DT0H0M4S`. As in DASH-IF IOP v4.3, a month is 30 days and a year is 12 months.
+- Errors for attribute values name the element and attribute, as in `Period@start="-PT4S": duration cannot be negative`.
+  They are of the new type `*xml.UnmarshalAttrError`, so use `errors.As` to get a `ParseDurationError`.
+
+### Fixed
+
+- `ParseDuration` returns an error for a duration that does not fit in `time.Duration` (about 292 years),
+  such as `P200000D`, instead of a wrong value.
+- `ParseDuration`, and thereby reading an MPD, rejects days after the `T`, such as `PT1D`,
+  which is not a valid `xs:duration`.
+- Durations and `FloatInf64` attributes such as `@availabilityTimeOffset` can have whitespace around
+  the value, such as `" PT4S "`, which the MPD schema allows, instead of giving an error.
+
 ## [0.19.1] - 2026-12-05
 
 ### Fixed
@@ -363,7 +381,8 @@ Lots of convenience functions to create MPDs
 - Tests with well-known MPDs
 - Tweaked XML library to support namespaces
 
-[Unreleased]: https://github.com/Eyevinn/dash-mpd/compare/v0.19.1...HEAD
+[Unreleased]: https://github.com/Eyevinn/dash-mpd/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/Eyevinn/dash-mpd/compare/v0.19.1...v0.20.0
 [0.19.1]: https://github.com/Eyevinn/dash-mpd/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/Eyevinn/dash-mpd/compare/v0.18.1...v0.19.0
 [0.18.1]: https://github.com/Eyevinn/dash-mpd/compare/v0.18.0...v0.18.1
