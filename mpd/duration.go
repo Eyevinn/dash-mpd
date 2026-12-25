@@ -181,15 +181,14 @@ const (
 )
 
 // durationUnit returns the position of a unit in an xs:duration, counted from 1, and its length.
-// M is months before the T and minutes after it, and D is accepted on both sides of it.
-// The position is 0 if the unit is not allowed.
+// M is months before the T and minutes after it. The position is 0 if the unit is not allowed.
 func durationUnit(unit byte, afterT bool) (pos int, length time.Duration) {
 	switch {
 	case unit == 'Y' && !afterT:
 		return 1, year
 	case unit == 'M' && !afterT:
 		return 2, month
-	case unit == 'D':
+	case unit == 'D' && !afterT:
 		return 3, day
 	case unit == 'H' && afterT:
 		return 4, time.Hour

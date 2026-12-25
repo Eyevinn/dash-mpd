@@ -95,6 +95,8 @@ func TestParseDurationExtended(t *testing.T) {
 			"P-1D",   // negative value inside
 			"P1D2H",  // H before T (no T separator)
 			"PT1Y",   // Y after T
+			"PT1D",   // D after T
+			"PT1D2H", // D after T
 			"P1.5Y",  // decimal not on S
 			"P1.5M",  // decimal not on S
 			"P1M1Y",  // order: M before Y not valid
