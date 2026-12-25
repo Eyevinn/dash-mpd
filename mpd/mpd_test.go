@@ -2,8 +2,10 @@ package mpd_test
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
@@ -85,6 +87,45 @@ func TestReadDurationWithYearsAndMonths(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, out, `mediaPresentationDuration="PT720H"`)
 	require.Contains(t, out, `minBufferTime="PT4S"`)
+}
+
+func TestReadAttributesWithSurroundingSpace(t *testing.T) {
+	const mpdFmt = `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" minBufferTime="%s"><Period>
+	<SegmentTemplate availabilityTimeOffset="%s"/></Period></MPD>`
+	cases := []struct {
+		desc, duration, offset string
+		wantedOffset           float64
+	}{
+		{"no space", "PT4S", "0.5", 0.5},
+		{"space before", " PT4S", " 0.5", 0.5},
+		{"space after", "PT4S ", "0.5 ", 0.5},
+		{"space around INF", " PT4S ", " INF ", math.Inf(+1)},
+		{"tabs and newlines", "\n\tPT4S\r\n", "\n\t0.5\r\n", 0.5},
+		{"character references", "&#x9;PT4S&#xA;", "&#x9;0.5&#xA;", 0.5},
+	}
+	for _, tc := range cases {
+		t.Run(tc.desc, func(t *testing.T) {
+			mpd, err := m.ReadFromString(fmt.Sprintf(mpdFmt, tc.duration, tc.offset))
+			require.NoError(t, err)
+			require.Equal(t, 4.0, mpd.MinBufferTime.Seconds())
+			require.Equal(t, tc.wantedOffset, float64(mpd.Periods[0].SegmentTemplate.AvailabilityTimeOffset))
+			out, err := mpd.WriteToString("", false)
+			require.NoError(t, err)
+			require.Contains(t, out, `minBufferTime="PT4S"`)
+		})
+	}
+
+	// Whitespace inside a value, and space characters that are not XML whitespace, are not allowed.
+	for _, bad := range []struct{ duration, offset string }{
+		{"PT4 S", "0.5"},
+		{" ", "0.5"},
+		{"\u00a0PT4S", "0.5"},
+		{"PT4S", "0. 5"},
+		{"PT4S", "\u00a00.5"},
+	} {
+		_, err := m.ReadFromString(fmt.Sprintf(mpdFmt, bad.duration, bad.offset))
+		require.Error(t, err, "%q %q", bad.duration, bad.offset)
+	}
 }
 
 func TestExtUrlQueryInfo(t *testing.T) {
